@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+
+contract Escrow {
+    using SafeERC20 for IERC20;
+
+    enum Status { Funded, Submitted, Released, Refunded, Disputed }
+
+    struct Project {
+        address client;
+        address freelancer;
+        uint256 amount;
+        Status status;
+    }
+
+    IERC20 public immutable token;
+    uint256 public projectCount;
+    mapping(uint256 => Project) public projects;
+
+    event ProjectCreated(uint256 indexed id, address indexed client, address indexed freelancer, uint256 amount);
+
+    constructor(IERC20 _token) {
+        token = _token;
+    }
+
+    function createProject(address freelancer, uint256 amount) external returns (uint256 id) {
+        require(freelancer != address(0), "Address harus di isi");
+        require(amount > 0, "Jumlah harus lebih dari 0");
+        id = projectCount; projectCount +=1;
+        projects[id] = Project({
+            client: (msg.sender),
+            freelancer: freelancer,
+            amount: amount,
+            status: Status.Funded
+        });
+        emit ProjectCreated(id, msg.sender, freelancer, amount);
+        token.safeTransferFrom((msg.sender), address(this), amount);
+    }
+}
