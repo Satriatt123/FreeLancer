@@ -57,4 +57,21 @@ contract MockUSDCTest is Test {
         vm.prank(alice);
         token.transfer(bob, 1e6);
     }
+
+    function test_RevertJikaAllowanceKurang() public {
+        token.mint(alice, 100e6);
+
+        vm.prank(alice);
+        token.approve(bob, 50e6);
+
+        vm.expectRevert(
+            abi.encodeWithSignature(
+                 "ERC20InsufficientAllowance(address,uint256,uint256)",
+                 bob, 50e6, 60e6
+            )
+        );
+
+        vm.prank(bob);
+        token.transferFrom(alice, bob, 60e6);
+    }
 }
