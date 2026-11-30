@@ -63,4 +63,29 @@ contract EscrowTest is Test {
         vm.prank(client);
         escrow.submitWork(id);
     }
+
+    function test_ClientBisaApprove() public {
+        uint256 id = _buatProyek();
+
+        // TODO 1: freelancer submit
+        vm.prank(freelancer);
+        escrow.submitWork(id);
+        // TODO 2: client approve
+        vm.prank(client);
+        escrow.approveWork(id);
+        // TODO 3: cek saldo freelancer, escrow, dan client
+        assertEq(token.balanceOf(freelancer), 50e6);
+        assertEq(token.balanceOf(address(escrow)), 0e6);
+        assertEq(token.balanceOf(client), 50e6);
+    }
+
+    function test_RevertJikaApproveSebelumSubmit() public {
+        uint256 id = _buatProyek();
+
+        // TODO 4: harapkan gagal dengan pesan error yang sesuai
+        vm.expectRevert(bytes("Harus dalam kondisi Submitted"));
+        // TODO 5: client langsung approve tanpa ada submit
+        vm.prank(client);
+        escrow.approveWork(id);
+    }
 }

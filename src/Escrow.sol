@@ -49,4 +49,15 @@ contract Escrow {
             project.status = Status.Submitted;
             emit WorkSubmitted(id);
     }
+
+    event WorkApproved(uint256 indexed id);
+
+    function approveWork(uint256 id) external {
+        Project storage project = projects[id];
+            require(msg.sender == project.client, "Harus client");
+            require(project.status == Status.Submitted, "Harus dalam kondisi Submitted");
+            project.status = Status.Released;
+            emit WorkApproved(id);
+            token.safeTransfer(project.freelancer, project.amount);
+    }
 }
