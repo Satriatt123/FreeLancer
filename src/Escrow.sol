@@ -39,4 +39,14 @@ contract Escrow {
         emit ProjectCreated(id, msg.sender, freelancer, amount);
         token.safeTransferFrom((msg.sender), address(this), amount);
     }
+
+        event WorkSubmitted(uint256 indexed id);
+
+    function submitWork(uint256 id) external {
+        Project storage project = projects[id];
+            require(msg.sender == project.freelancer, "Harus Freelancer");
+            require(project.status == Status.Funded, "Harus dalam kondisi Funded");
+            project.status = Status.Submitted;
+            emit WorkSubmitted(id);
+    }
 }
