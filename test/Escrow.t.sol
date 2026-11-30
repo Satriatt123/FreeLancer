@@ -31,4 +31,36 @@ contract EscrowTest is Test {
         assertEq(token.balanceOf(client), 50e6);
         assertEq(escrow.projectCount(), 1);
     }
+
+        // fungsi bantu: client membuat proyek senilai 50 token
+    function _buatProyek() internal returns (uint256 id) {
+        vm.prank(client);
+        token.approve(address(escrow), 50e6);
+
+        vm.prank(client);
+        id = escrow.createProject(freelancer, 50e6);
+    }
+
+    function test_FreelancerBisaSubmit() public {
+        uint256 id = _buatProyek();
+
+        // TODO 1: freelancer memanggil submitWork
+        vm.prank(freelancer);
+        escrow.submitWork(id);
+        // ambil status proyek
+        (, , , Escrow.Status status) = escrow.projects(id);
+
+        // TODO 2: cek status sudah Submitted
+        assertEq(uint256(status), uint256(Escrow.Status.Submitted));
+    }
+
+    function test_RevertJikaBukanFreelancer() public {
+        uint256 id = _buatProyek();
+
+        // TODO 3: harapkan gagal dengan pesan error dari require-mu
+        vm.expectRevert(bytes("Harus Freelancer"));
+        // TODO 4: client (bukan freelancer) mencoba submitWork
+        vm.prank(client);
+        escrow.submitWork(id);
+    }
 }
