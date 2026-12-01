@@ -48,7 +48,7 @@ contract EscrowTest is Test {
         vm.prank(freelancer);
         escrow.submitWork(id);
         // ambil status proyek
-        (, , , Escrow.Status status, ) = escrow.projects(id);
+        ( , , , Escrow.Status status, ) = escrow.projects(id);
 
         // TODO 2: cek status sudah Submitted
         assertEq(uint256(status), uint256(Escrow.Status.Submitted));
@@ -110,5 +110,38 @@ contract EscrowTest is Test {
         // TODO 5: client langsung memanggil refund
         vm.prank(client);
         escrow.refund(id);
+    }
+
+    function test_FreelancerBisaKlaimSetelahReview() public {
+        uint256 id = _buatProyek();
+
+        // TODO 1: freelancer submit
+            vm.prank(freelancer);
+            escrow.submitWork(id);
+        // TODO 2: majukan waktu melewati masa review
+            vm.warp(block.timestamp + 3 days + 1);
+        // TODO 3: freelancer klaim
+            vm.prank(freelancer);
+            escrow.claimPayment(id);
+        // TODO 4: cek saldo
+        assertEq(token.balanceOf(freelancer), 50e6);
+        assertEq(token.balanceOf(address(escrow)), 0e6);
+
+        // TODO 5: cek status proyek
+        (, , , Escrow.Status status, ) = escrow.projects(id);
+        assertEq(uint256(status), uint256(Escrow.Status.Released));
+    }
+
+    function test_RevertJikaKlaimSebelumReviewSelesai() public {
+        uint256 id = _buatProyek();
+
+        // TODO 6: freelancer submit
+        vm.prank(freelancer);
+        escrow.submitWork(id);
+        // TODO 7: harapkan gagal dengan pesan yang sesuai
+        vm.expectRevert("Masa review belum lewat");
+        // TODO 8: freelancer langsung klaim
+        vm.prank(freelancer);
+        escrow.claimPayment(id);
     }
 }
