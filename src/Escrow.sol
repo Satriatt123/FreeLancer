@@ -14,10 +14,12 @@ contract Escrow {
         address freelancer;
         uint256 amount;
         Status status;
+        uint256 deadline;
     }
 
     IERC20 public immutable token;
     uint256 public projectCount;
+    uint256 public constant DURATION = 7 days;
     mapping(uint256 => Project) public projects;
 
     event ProjectCreated(uint256 indexed id, address indexed client, address indexed freelancer, uint256 amount);
@@ -34,7 +36,8 @@ contract Escrow {
             client: (msg.sender),
             freelancer: freelancer,
             amount: amount,
-            status: Status.Funded
+            status: Status.Funded,
+            deadline: (block.timestamp + DURATION)
         });
         emit ProjectCreated(id, msg.sender, freelancer, amount);
         token.safeTransferFrom((msg.sender), address(this), amount);
@@ -59,5 +62,25 @@ contract Escrow {
             project.status = Status.Released;
             emit WorkApproved(id);
             token.safeTransfer(project.freelancer, project.amount);
+    }
+
+        event Refunded(uint256 indexed id);
+
+    function refund(uint256 id) external {
+        Project storage project = projects[id];
+
+        // TODO 1: hanya client
+            require(msg.sender == project.client, "Harus client");
+        // TODO 2: status masih Funded
+            require(project.status == Status.Funded, "Status harus Funded");
+
+        // TODO 3: waktu sekarang sudah melewati deadline
+            require(block.timestamp > project.deadline, "Belum melewati deadline");
+        // TODO 4: ubah status menjadi Refunded
+            project.status = Status.Refunded;
+        // TODO 5: emit Refunded
+            emit Refunded(id);
+        // TODO 6: kembalikan dana ke client
+            token.safeTransfer(project.client, project.amount);
     }
 }

@@ -48,7 +48,7 @@ contract EscrowTest is Test {
         vm.prank(freelancer);
         escrow.submitWork(id);
         // ambil status proyek
-        (, , , Escrow.Status status) = escrow.projects(id);
+        (, , , Escrow.Status status, ) = escrow.projects(id);
 
         // TODO 2: cek status sudah Submitted
         assertEq(uint256(status), uint256(Escrow.Status.Submitted));
@@ -87,5 +87,28 @@ contract EscrowTest is Test {
         // TODO 5: client langsung approve tanpa ada submit
         vm.prank(client);
         escrow.approveWork(id);
+    }
+
+    function test_ClientBisaRefundSetelahDeadline() public {
+        uint256 id = _buatProyek();
+
+        // TODO 1: majukan waktu melewati deadline
+        vm.warp(block.timestamp + 7 days + 1);
+        // TODO 2: client memanggil refund
+        vm.prank(client);
+        escrow.refund(id);
+        // TODO 3: cek saldo client dan escrow
+        assertEq(token.balanceOf(client), 100e6);
+        assertEq(token.balanceOf(address(escrow)), 0e6);
+    }
+
+    function test_RevertJikaRefundSebelumDeadline() public {
+        uint256 id = _buatProyek();
+
+        // TODO 4: harapkan gagal dengan pesan yang sesuai
+        vm.expectRevert(bytes("Belum melewati deadline"));
+        // TODO 5: client langsung memanggil refund
+        vm.prank(client);
+        escrow.refund(id);
     }
 }
