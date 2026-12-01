@@ -18,6 +18,7 @@ contract Escrow {
     }
 
     IERC20 public immutable token;
+    address public immutable arbiter;
     uint256 public projectCount;
     uint256 public constant DURATION = 7 days;
     uint256 public constant REVIEW_PERIOD = 3 days;
@@ -25,8 +26,10 @@ contract Escrow {
 
     event ProjectCreated(uint256 indexed id, address indexed client, address indexed freelancer, uint256 amount);
 
-    constructor(IERC20 _token) {
+    constructor(IERC20 _token, address _arbiter) {
+        require(_arbiter != address(0), "Address tidak boleh nol");
         token = _token;
+        arbiter = _arbiter;
     }
 
     function createProject(address freelancer, uint256 amount) external returns (uint256 id) {
@@ -103,5 +106,43 @@ contract Escrow {
             emit PaymentClaimed(id);
         // TODO 6: kirim dana ke freelancer
             token.safeTransfer(project.freelancer, project.amount);
+    }
+
+        event DisputeRaised(uint256 indexed id);
+        event DisputeResolved(uint256 indexed id, bool paidFreelancer);
+
+    function raiseDispute(uint256 id) external {
+        Project storage project = projects[id];
+
+        // TODO 1: hanya client
+        require(msg.sender == project.client, "Hanya client yang boleh");
+        require(project.status == Status.Submitted, "Harus sudah disubmit");
+        // TODO 3: masa review BELUM lewat
+        require(block.timestamp <= project.deadline, "Masa review lewat");
+        // TODO 4: ubah status menjadi Disputed
+        project.status = Status.Disputed;
+        // TODO 5: emit DisputeRaised
+        emit DisputeRaised(id);
+    }
+
+    function resolveDispute(uint256 id, bool payFreelancer) external {
+        Project storage project = projects[id];
+
+        // TODO 6: hanya arbiter
+        require(msg.sender == arbiter, "Harus arbiter");
+        // TODO 7: status harus Disputed
+        require(project.status == Status.Disputed, "Harus dalam kondisi disputed");
+        if (payFreelancer) {
+            // TODO 8: status Released, kirim dana ke freelancer
+            project.status = Status.Released;
+            token.safeTransfer(project.freelancer, project.amount);
+        } else {
+            // TODO 9: status Refunded, kirim dana ke client
+            project.status = Status.Refunded;
+            token.safeTransfer(project.client, project.amount);
+        }
+
+        // TODO 10: emit DisputeResolved
+        emit DisputeResolved(id, payFreelancer);
     }
 }

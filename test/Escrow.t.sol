@@ -10,10 +10,11 @@ contract EscrowTest is Test {
     Escrow escrow;
     address client = makeAddr("client");
     address freelancer = makeAddr("freelancer");
+    address arbiter = makeAddr("arbiter");
 
     function setUp() public {
         token = new MockUSDC();
-        escrow = new Escrow(token);
+        escrow = new Escrow(token, arbiter);
         token.mint(client, 100e6);
     }
 
@@ -143,5 +144,46 @@ contract EscrowTest is Test {
         // TODO 8: freelancer langsung klaim
         vm.prank(freelancer);
         escrow.claimPayment(id);
+    }
+
+    function _buatSengketa() internal returns (uint256 id) {
+        id = _buatProyek();
+
+        // TODO 1: freelancer submit
+        vm.prank(freelancer);
+        escrow.submitWork(id);
+        // TODO 2: client raiseDispute
+        vm.prank(client);
+        escrow.raiseDispute(id);
+    }
+
+    function test_ArbiterMemenangkanFreelancer() public {
+        uint256 id = _buatSengketa();
+
+        // TODO 3: arbiter memutuskan freelancer dibayar
+        vm.prank(arbiter);
+        escrow.resolveDispute(id, true);
+        assertEq(token.balanceOf(freelancer), 50e6);
+        assertEq(token.balanceOf(client), 50e6);
+    }
+
+    function test_ArbiterMemenangkanClient() public {
+        uint256 id = _buatSengketa();
+
+        // TODO 4: arbiter memutuskan dana kembali ke client
+        vm.prank(arbiter);
+        escrow.resolveDispute(id, false);
+        assertEq(token.balanceOf(freelancer), 0e6);
+        assertEq(token.balanceOf(client), 100e6);
+    }
+
+    function test_RevertJikaBukanArbiter() public {
+        uint256 id = _buatSengketa();
+        
+        // TODO 5: harapkan gagal
+        vm.expectRevert("Harus arbiter");
+        // TODO 6: client mencoba memutuskan sendiri
+        vm.prank(client);
+        escrow.resolveDispute(id, false);
     }
 }
