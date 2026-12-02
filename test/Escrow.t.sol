@@ -186,4 +186,29 @@ contract EscrowTest is Test {
         vm.prank(client);
         escrow.resolveDispute(id, false);
     }
+
+        function test_RevertJikaSengketaSetelahReview() public {
+        uint256 id = _buatProyek();
+
+        // TODO 1: freelancer submit
+        vm.prank(freelancer);
+        escrow.submitWork(id);
+        // TODO 2: majukan waktu melewati masa review
+        vm.warp(block.timestamp + 3 days + 1);
+        // TODO 3: harapkan gagal dengan pesan yang sesuai
+        vm.expectRevert("Masa review lewat");
+        // TODO 4: client mencoba raiseDispute
+        vm.prank(client);
+        escrow.raiseDispute(id);
+    }
+
+    function test_RevertJikaSengketaSebelumSubmit() public {
+        uint256 id = _buatProyek();
+
+        // TODO 5: harapkan gagal dengan pesan yang sesuai
+        vm.expectRevert("Harus sudah disubmit");
+        // TODO 6: client mencoba raiseDispute
+        vm.prank(client);
+        escrow.raiseDispute(id);
+    }
 }
