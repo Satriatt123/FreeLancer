@@ -13,6 +13,8 @@ contract MockUSDC is ERC20 {
     }
 
     function mint(address to, uint256 amount) external {
+        require(amount <= 1000e6, "Tidak boleh lebih dari 1000");
         _mint(to, amount);
     }
+    
 }
