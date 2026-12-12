@@ -1,0 +1,2 @@
+export const MOCK_USDC_ADDRESS = "0x8cbfe1c4D7628aC1aC0E7Ee28c25ae7D349662d2" as const;
+export const ESCROW_ADDRESS = "0xe42e8bAf8094465d411aFEa8d1F86896f5Ae3BF2" as const;
