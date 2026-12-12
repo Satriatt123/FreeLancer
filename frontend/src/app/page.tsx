@@ -1,5 +1,6 @@
 "use client";
 
+import { CreateProjectForm } from "@/components/CreateProjectForm";
 import type { Abi } from "viem";
 import { formatUnits, parseUnits } from "viem";
 import { useAccount, useConnect, useDisconnect, useReadContract, useWaitForTransactionReceipt , useWriteContract } from "wagmi";
@@ -46,12 +47,15 @@ export default function Home() {
       {isConnected ? (
         <div className="space-y-2">
           <p>Alamat: {address}</p>
-          <p>Saldo mUSDC: { }</p>
-          {typeof balance === "bigint" ? formatUnits (balance, 6) : "0"}
+          <p>
+          Saldo mUSDC:{" "}
+          {typeof balance === "bigint" ? formatUnits(balance, 6) : "0"}
+          </p>
           <button onClick={handleMint} disabled={isPending || isConfirming}>
             {isPending || isConfirming ? "Memproses..." : "Mint 100 mUSDC"}
           </button>
           {error && <p className="text-red-500">Gagal: {error.message}</p>}
+          <CreateProjectForm />
           <button onClick={() => disconnect()}>Putuskan</button>
         </div>
       ) : (
